@@ -19,6 +19,18 @@ const launch = args =>
     args: [...electronArgs, root, ...args],
     env: { ...process.env, FOLLOWING_DATA_DIR: temp },
   });
+async function screenshot(page, name) {
+  // A visible DOM does not guarantee Electron has submitted a compositor frame.
+  // Xvfb can otherwise reject the first capture even though the app loaded.
+  await page.waitForFunction(() =>
+    performance.getEntriesByType('paint').some(entry => entry.name === 'first-contentful-paint'),
+  );
+  await page.evaluate(
+    () =>
+      new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+  );
+  await page.screenshot({ path: path.join(output, name), fullPage: true });
+}
 let application;
 try {
   application = await launch(['--demo']);
@@ -30,20 +42,20 @@ try {
   assert.equal(await page.locator('.repost').count(), 1);
   assert.equal(await page.locator('.quote').count(), 1);
   assert.equal(await page.locator('#older').isVisible(), false);
-  await page.screenshot({ path: path.join(output, 'desktop.png'), fullPage: true });
+  await screenshot(page, 'desktop.png');
   await page.keyboard.press('j');
   assert.equal(await page.evaluate(() => document.activeElement.dataset.eventId), '103');
   await application.evaluate(({ BrowserWindow }) =>
     BrowserWindow.getAllWindows()[0].setSize(460, 850),
   );
-  await page.screenshot({ path: path.join(output, 'narrow.png'), fullPage: true });
+  await screenshot(page, 'narrow.png');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await page.locator('.author-name').first().click();
   await page.waitForSelector('#profile-header:not([hidden])');
   assert.match(await page.locator('#profile-name').innerText(), /Field Notes/);
   await page.locator('#follow-user').click();
   assert.match(await page.locator('#relationship-status').innerText(), /Demo only/);
-  await page.screenshot({ path: path.join(output, 'profile-narrow.png'), fullPage: true });
+  await screenshot(page, 'profile-narrow.png');
   await page.locator('#back-following').click();
   await page.waitForSelector('#home-header:not([hidden])');
   await application.close();
@@ -342,7 +354,7 @@ try {
     0,
     'A stale or mismatched profile action must not change another account',
   );
-  await reader.screenshot({ path: path.join(output, 'profile.png'), fullPage: true });
+  await screenshot(reader, 'profile.png');
   await reader.locator('#older').click();
   await reader.waitForFunction(() => document.querySelectorAll('article.post').length === 4);
   await reader.locator('#follow-user').click();
