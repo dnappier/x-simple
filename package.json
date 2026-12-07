@@ -1,0 +1,27 @@
+{
+  "name": "x-simple",
+  "productName": "X-simple",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A quiet, chronological X Following reader for Omarchy",
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "demo": "electron . --demo",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm test",
+    "test": "node --test test/*.test.js",
+    "test:app": "node scripts/smoke.mjs",
+    "install:desktop": "node scripts/install.mjs"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "playwright-core": "^1.58.0",
+    "prettier": "3.10.2"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

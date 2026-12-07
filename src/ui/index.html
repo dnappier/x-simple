@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" data-theme="forest">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://pbs.twimg.com; media-src https://video.twimg.com; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"
+    />
+    <title>X-simple</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="themes.js"></script>
+    <script src="app.js" type="module"></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <a class="brand" href="#" id="home" aria-label="Back to Following">
+        <svg class="brand-icon" width="34" height="34" viewBox="0 0 256 256" aria-hidden="true">
+          <rect class="brand-icon-bg" width="256" height="256" rx="62" />
+          <g
+            fill="none"
+            stroke="currentColor"
+            stroke-width="15"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M65 76h126M65 119h87M65 162h56" />
+            <path d="M179 130v62m-23-23 23 23 23-23" />
+          </g>
+        </svg>
+        <span>X-simple</span>
+      </a>
+      <div class="header-actions">
+        <span id="demo-label" class="pill" hidden>Demo</span>
+        <button
+          id="themes"
+          class="quiet-button"
+          aria-haspopup="dialog"
+          aria-controls="theme-dialog"
+          title="Choose a dark theme"
+        >
+          Themes
+        </button>
+        <button id="account" class="quiet-button" title="Manage your local X session">
+          Sign in
+        </button>
+        <button id="refresh" class="refresh-button" title="Refresh (R or Ctrl+R)">
+          <span aria-hidden="true">↻</span> <span class="refresh-label">Refresh</span>
+        </button>
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar" aria-label="About this feed">
+        <button id="following-nav" class="active-nav">
+          <span aria-hidden="true">≋</span> Following <span class="live-dot"></span>
+        </button>
+        <div class="sidebar-note">
+          <p class="eyebrow">A little less noise.</p>
+          <p>Your people.<br />Their posts.<br />In order.</p>
+          <div class="rule"></div>
+          <p class="small">Reposts included.<br />Newest first.<br />Always your choice.</p>
+        </div>
+        <div class="keyboard-help">
+          <kbd>J</kbd><kbd>K</kbd> move <span>·</span> <kbd>R</kbd> refresh
+        </div>
+      </aside>
+      <main id="main">
+        <section class="feed-header" id="home-header">
+          <div>
+            <p class="eyebrow">YOUR CORNER OF X</p>
+            <h1>Following</h1>
+            <p class="subtitle">Good company. Nothing extra.</p>
+          </div>
+          <span class="pill chronological"><span aria-hidden="true">↓</span> Newest first</span>
+        </section>
+        <section id="profile-header" class="profile-header" hidden aria-label="User profile">
+          <button id="back-following" class="quiet-button">← Back to Following</button>
+          <div class="profile-identity">
+            <div id="profile-avatar"></div>
+            <div class="profile-titles">
+              <h1 id="profile-name" tabindex="-1"></h1>
+              <p id="profile-handle"></p>
+            </div>
+            <button id="follow-user" class="primary-button" disabled>Loading…</button>
+          </div>
+          <p id="profile-bio"></p>
+          <p id="profile-details"></p>
+          <p id="relationship-status" role="status" aria-live="polite"></p>
+          <div class="profile-feed-label">
+            <span>Posts</span><span class="pill">↓ Newest first</span>
+          </div>
+        </section>
+        <div id="status" class="status" role="status" aria-live="polite">
+          <span id="status-dot" class="status-dot"></span>
+          <span id="status-text"></span>
+          <span id="post-count"></span>
+        </div>
+        <section id="welcome" class="welcome" hidden>
+          <div class="welcome-mark" aria-hidden="true">≋</div>
+          <h2>Your feed, on your terms.</h2>
+          <p>
+            Posts from people you follow, plus what they repost.<br />In chronological order. A
+            place to read, then leave.
+          </p>
+          <button id="connect" class="primary-button">
+            Sign in with X <span aria-hidden="true">↗</span>
+          </button>
+          <p class="fine-print">Sign in directly on X. Your session stays on this device.</p>
+        </section>
+        <div id="feed" aria-label="Following posts" aria-busy="false"></div>
+        <footer id="feed-footer" hidden>
+          <button id="older" class="older-button">
+            Load older posts <span aria-hidden="true">↓</span>
+          </button>
+          <p id="end-message">A good place to pause.</p>
+          <span class="footer-mark" aria-hidden="true">· · ·</span>
+        </footer>
+      </main>
+    </div>
+    <dialog id="theme-dialog" aria-labelledby="theme-title" aria-describedby="theme-description">
+      <h2 id="theme-title">Make it yours.</h2>
+      <p id="theme-description">Five palettes. Always dark.</p>
+      <fieldset class="theme-options">
+        <legend class="visually-hidden">Dark theme</legend>
+        <div id="theme-options" class="theme-grid"></div>
+      </fieldset>
+      <p id="theme-status" class="theme-status" role="status" aria-live="polite">
+        Changes apply immediately and save on this device.
+      </p>
+      <div class="dialog-actions">
+        <button id="close-themes" class="primary-button">Done</button>
+      </div>
+    </dialog>
+    <dialog id="account-dialog">
+      <h2>Your X session</h2>
+      <p>
+        X-simple keeps its own X sign-in on this device. Signing out clears this app’s session and
+        current posts.
+      </p>
+      <div class="dialog-actions">
+        <button id="close-account" class="quiet-button">Cancel</button>
+        <button id="reconnect" class="quiet-button">Open X sign-in</button>
+        <button id="sign-out" class="primary-button">Sign out</button>
+      </div>
+    </dialog>
+  </body>
+</html>
